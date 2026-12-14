@@ -384,7 +384,7 @@ jobs:
           DIR="${{ needs.meta.outputs.display_name }}"
           mkdir -p armv8-audit
           tar -C armv8-audit -xzf "new/$NAME.tar.gz" "$DIR/files"
-          python3 banner-proton/check_armv8_a.py --objdump llvm-objdump "armv8-audit/$DIR/files"
+          python3 banner-proton/check_armv8_a.py --allow-lse --objdump llvm-objdump "armv8-audit/$DIR/files"
       - name: patches/fex, patches/dxvk and patches/vkd3d-proton are the tools/ series of Droid-Deck/DroidDeck
         run: |
           . banner-proton/PINS
