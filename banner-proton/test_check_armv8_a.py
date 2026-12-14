@@ -18,6 +18,14 @@ class Armv8BaselineAuditTests(unittest.TestCase):
             with self.subTest(mnemonic=mnemonic):
                 self.assertTrue(forbidden_mnemonic(mnemonic))
 
+    def test_allow_lse_emulation_but_still_reject_rcpc(self):
+        for mnemonic in ["cas", "casal", "swpal", "ldaddal", "staddl"]:
+            with self.subTest(mnemonic=mnemonic):
+                self.assertFalse(forbidden_mnemonic(mnemonic, allow_lse=True))
+        for mnemonic in ["ldapr", "ldapur", "ldaprb"]:
+            with self.subTest(mnemonic=mnemonic):
+                self.assertTrue(forbidden_mnemonic(mnemonic, allow_lse=True))
+
     def test_allows_armv8_0_llsc_and_acquire_release(self):
         allowed = ["ldxr", "ldaxr", "stxr", "stlxr", "ldar", "stlr", "add", "csel"]
         for mnemonic in allowed:
@@ -34,6 +42,10 @@ class Armv8BaselineAuditTests(unittest.TestCase):
         self.assertEqual(
             parse_disassembly(disassembly),
             [(1, "casal"), (2, "ldaddalb"), (4, "ldapr")],
+        )
+        self.assertEqual(
+            parse_disassembly(disassembly, allow_lse=True),
+            [(4, "ldapr")],
         )
 
 
