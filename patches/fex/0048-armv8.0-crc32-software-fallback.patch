@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] FEXCore: use software CRC32 on baseline ARMv8.0
+
+ARM CRC32 is an optional architectural extension and is not part of the
+ARMv8.0-A baseline. Keep the intrinsic implementation only when the
+compiler explicitly targets CRC32; otherwise use FEX's existing portable
+software implementation. This avoids requiring -march=armv8-a+crc for
+all binaries and keeps the output runnable on ARMv8.0 CPUs.
+
+---
+ FEXCore/Source/Utils/crc32.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/FEXCore/Source/Utils/crc32.h b/FEXCore/Source/Utils/crc32.h
+index 0000000..0000000 100644
+--- a/FEXCore/Source/Utils/crc32.h
++++ b/FEXCore/Source/Utils/crc32.h
+@@ -2,7 +2,7 @@
+ #pragma once
+ #include <cstddef>
+ #include <cstdint>
+-#if defined(ARCHITECTURE_arm64)
++#if defined(ARCHITECTURE_arm64) && defined(__ARM_FEATURE_CRC32)
+ #include <arm_acle.h>
+ #endif
+ 
+@@ -9,7 +9,7 @@ namespace FEXCore::Utils {
+ template<typename T>
+ static inline uint32_t crc32(const T* Ptr, size_t Size) {
+   uint32_t Result {};
+-#if defined(ARCHITECTURE_arm64)
++#if defined(ARCHITECTURE_arm64) && defined(__ARM_FEATURE_CRC32)
+ #define do_crc(type, suffix)                                               \
+   while (Size >= sizeof(type)) {                                           \
+     Result = __crc32##suffix(Result, *reinterpret_cast<const type*>(Ptr)); \
+-- 
+2.43.0
