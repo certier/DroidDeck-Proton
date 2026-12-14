@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Reject ARMv8.1+ LSE and RCpc instructions in native AArch64 Proton binaries."""
+"""Audit native AArch64 Proton binaries for instructions unsupported by the ARMv8.0 runtime."""
 from __future__ import annotations
 
 import argparse
@@ -25,15 +25,19 @@ ARM64_PE_MACHINES = {0xAA64, 0xA641, 0xA64E}
 EM_AARCH64 = 183
 
 
-def forbidden_mnemonic(mnemonic: str) -> bool:
+def forbidden_mnemonic(mnemonic: str, allow_lse: bool = False) -> bool:
+    # DroidDeck's LSE-Emu runtime can trap and emulate LSE atomics on ARMv8.0.
+    # RCpc is not covered by that emulator and remains forbidden.
+    if allow_lse and LSE.fullmatch(mnemonic):
+        return False
     return bool(LSE.fullmatch(mnemonic) or RCPC.fullmatch(mnemonic))
 
 
-def parse_disassembly(disassembly: str) -> list[tuple[int, str]]:
+def parse_disassembly(disassembly: str, allow_lse: bool = False) -> list[tuple[int, str]]:
     found = []
     for number, line in enumerate(disassembly.splitlines(), 1):
         match = INSTRUCTION.match(line)
-        if match and forbidden_mnemonic(match.group(1)):
+        if match and forbidden_mnemonic(match.group(1), allow_lse=allow_lse):
             found.append((number, match.group(1).lower()))
     return found
 
@@ -77,6 +81,10 @@ def modules_from(paths: list[Path]) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--objdump", default="llvm-objdump")
+    parser.add_argument(
+        "--allow-lse", action="store_true",
+        help="allow LSE atomics handled by DroidDeck's LSE-Emu runtime; RCpc remains forbidden",
+    )
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args(argv)
 
@@ -91,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
             if result.returncode:
                 raise RuntimeError(f"{args.objdump} failed for {module}: {result.stderr.strip()}")
             failures.extend((module, line, mnemonic)
-                            for line, mnemonic in parse_disassembly(result.stdout))
+                            for line, mnemonic in parse_disassembly(result.stdout, allow_lse=args.allow_lse))
     except (FileNotFoundError, OSError, RuntimeError, ValueError) as error:
         print(f"armv8.0-audit: error: {error}", file=sys.stderr)
         return 2
