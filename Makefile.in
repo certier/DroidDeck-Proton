@@ -1086,6 +1086,14 @@ $(eval $(call rules-cmake,fex,arm64ec,windows))
 # --long keeps the name readable in the DLLs: an exact-tag name such as "FEX-2610" is short
 # enough that the compiler writes it into instructions instead of storing it as text.
 $(OBJ)/.fex-post-source:
+	# CRC32 is optional in ARMv8.0-A. Use FEX's portable implementation unless
+	# the compiler explicitly enables the CRC32 extension; do not raise the
+	# minimum ISA for every shipped ARM64/ARM64EC binary.
+	if patch -d "$(FEX_SRC)" -R -p1 --dry-run < "$(SRCDIR)/patches/fex/0048-armv8.0-crc32-software-fallback.patch" >/dev/null 2>&1; then \
+		echo "FEX ARMv8.0 CRC32 fallback already applied"; \
+	else \
+		patch -d "$(FEX_SRC)" -p1 < "$(SRCDIR)/patches/fex/0048-armv8.0-crc32-software-fallback.patch"; \
+	fi
 	git -C $(SRCDIR)/FEX describe --long --abbrev=7 > $(FEX_SRC)/.git_describe
 	git -C $(SRCDIR)/FEX rev-parse --short=7 HEAD > $(FEX_SRC)/.git_rev
 	touch $@
