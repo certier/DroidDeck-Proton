@@ -19,7 +19,7 @@ class Armv8BaselineAuditTests(unittest.TestCase):
                 self.assertTrue(forbidden_mnemonic(mnemonic))
 
     def test_allows_armv8_0_llsc_and_acquire_release(self):
-        allowed = ["ldxr", "ldaxr", "stxr", "stlxr", "ldar", "stlr", "add", "casb?"]
+        allowed = ["ldxr", "ldaxr", "stxr", "stlxr", "ldar", "stlr", "add", "csel"]
         for mnemonic in allowed:
             with self.subTest(mnemonic=mnemonic):
                 self.assertFalse(forbidden_mnemonic(mnemonic))
