@@ -24,7 +24,7 @@ index 0000000..0000000 100644
  #include <arm_acle.h>
  #endif
  
-@@ -9,7 +9,7 @@ namespace FEXCore::Utils {
+@@ -10,7 +10,7 @@
  template<typename T>
  static inline uint32_t crc32(const T* Ptr, size_t Size) {
    uint32_t Result {};
