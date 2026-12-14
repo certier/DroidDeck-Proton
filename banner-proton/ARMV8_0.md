@@ -19,3 +19,7 @@ Proton/FEX components. It does not claim that every Windows game is compatible w
 the Adreno 610, that Android graphics/SELinux issues are fixed, or that physical-device
 gameplay has passed. Test the generated artifact on the target ARMv8.0 device before
 proposing the changes upstream.
+
+The workflow file was registered after the branch's initial commit, so that first push
+could not trigger it. Subsequent pushes to this branch trigger the build and verification
+jobs, producing a downloadable Actions artifact without publishing a release.
