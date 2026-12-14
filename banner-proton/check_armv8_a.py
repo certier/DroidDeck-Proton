@@ -110,7 +110,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"armv8.0-audit: FAIL ({len(failures)} post-v8.0 instruction(s))", file=sys.stderr)
         return 1
 
-    print(f"armv8.0-audit: PASS ({len(modules)} AArch64 ELF/PE binaries; no LSE/RCpc instructions)")
+    if args.allow_lse:
+        print(f"armv8.0-audit: PASS ({len(modules)} AArch64 ELF/PE binaries; no RCpc instructions; LSE permitted via LSE-Emu)")
+    else:
+        print(f"armv8.0-audit: PASS ({len(modules)} AArch64 ELF/PE binaries; no LSE/RCpc instructions)")
     return 0
 
 
