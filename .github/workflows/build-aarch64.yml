@@ -12,6 +12,9 @@ name: Build DroidDeck-Proton (aarch64)
 # cached is skipped. Only the wine group keeps the time-sliced stages (up to three).
 
 on:
+  # Test-only branch builds produce Actions artifacts; they never publish a release.
+  push:
+    branches: [armv8.0-a57-test]
   workflow_dispatch:
     inputs:
       publish:
@@ -372,6 +375,16 @@ jobs:
           if grep -laF Banner-Proton "$T"/files/lib/*/libav*.so*; then echo "old name in FFmpeg"; fail=1; fi
           (cd "$T" && sha256sum files/lib/wine/aarch64-unix/ntdll.so files/bin-arm64/wineserver $shell32s) | tee sums.txt
           exit $fail
+      - name: ARMv8.0-A instruction audit
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq llvm
+          python3 banner-proton/test_check_armv8_a.py
+          NAME="${{ needs.meta.outputs.build_name }}"
+          DIR="${{ needs.meta.outputs.display_name }}"
+          mkdir -p armv8-audit
+          tar -C armv8-audit -xzf "new/$NAME.tar.gz" "$DIR/files"
+          python3 banner-proton/check_armv8_a.py --objdump llvm-objdump "armv8-audit/$DIR/files"
       - name: patches/fex, patches/dxvk and patches/vkd3d-proton are the tools/ series of Droid-Deck/DroidDeck
         run: |
           . banner-proton/PINS

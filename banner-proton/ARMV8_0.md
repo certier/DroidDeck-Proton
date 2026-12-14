@@ -1,0 +1,21 @@
+# ARMv8.0-A / Cortex-A57 test build
+
+This branch rebuilds DroidDeck-Proton 11-14.8 for ARMv8.0-A devices without FEAT_LSE,
+including Cortex-A53/A57/A73 class CPUs such as Qualcomm SM6115 / Snapdragon 662.
+
+## Changes
+
+- Native AArch64 and ARM64EC compilation uses `-march=armv8-a -mtune=cortex-a57`.
+- FEX's Windows ARM64/ARM64EC components and Unix library use `TUNE_CPU=cortex-a57`.
+- The Actions verification scans shipped AArch64 ELF and PE binaries for LSE atomic
+  instructions and RCpc acquire-load instructions, and fails if any remain.
+- The branch push triggers the normal ARM64 build workflow. It uploads a test artifact
+  only; it does not publish or replace a GitHub release.
+
+## Scope and validation
+
+This removes the build-time ARMv8.1+ instruction dependency from the native ARM64
+Proton/FEX components. It does not claim that every Windows game is compatible with
+the Adreno 610, that Android graphics/SELinux issues are fixed, or that physical-device
+gameplay has passed. Test the generated artifact on the target ARMv8.0 device before
+proposing the changes upstream.
