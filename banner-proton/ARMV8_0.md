@@ -7,8 +7,11 @@ including Cortex-A53/A57/A73 class CPUs such as Qualcomm SM6115 / Snapdragon 662
 
 - Native AArch64 and ARM64EC compilation uses `-march=armv8-a -mtune=cortex-a57`.
 - FEX's Windows ARM64/ARM64EC components and Unix library use `TUNE_CPU=cortex-a57`.
-- The Actions verification scans shipped AArch64 ELF and PE binaries for LSE atomic
-  instructions and RCpc acquire-load instructions, and fails if any remain.
+- The Actions verification permits LSE atomics because DroidDeck's LSE-Emu runtime traps
+  and emulates them on ARMv8.0; it still rejects RCpc acquire-load instructions, which
+  LSE-Emu does not cover.
+- FEX's CRC32 helper uses its portable software path unless the compiler explicitly
+  enables the optional ARM CRC32 extension; the global target remains ARMv8.0-A.
 - The branch push triggers the normal ARM64 build workflow. It uploads a test artifact
   only; it does not publish or replace a GitHub release.
 
